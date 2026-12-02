@@ -4,7 +4,7 @@
   "short_name": "เนศ คลองสาน",
   "description": "สมุดบันทึกรับซื้อ-ขายพระเครื่อง กรอบพระ และแร่",
   "lang": "th",
-  "start_url": "./",
+  "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

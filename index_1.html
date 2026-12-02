@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เนศ คลองสาน</title>
+<meta name="theme-color" content="#5A1717">
+<meta name="apple-mobile-web-app-title" content="เนศ คลองสาน">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #5A1717; font-family: 'Sarabun', system-ui, sans-serif; }
+  #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #E3B653; }
+  #splash img { width: 120px; height: 120px; border-radius: 28px; }
+  #splash .name { font-size: 22px; font-weight: 700; }
+  #splash .hint { font-size: 14px; color: #EAD9C0; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+  #help { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 10px); transform: translateX(-50%); z-index: 5;
+          background: #2A1B12; color: #fff; border: 1px solid #E3B653; border-radius: 10px; padding: 10px 14px; font-size: 14px;
+          text-decoration: none; white-space: nowrap; transition: opacity .4s; }
+  #help.hide { opacity: 0; pointer-events: none; }
+  #ios { display: none; flex-direction: column; gap: 12px; align-items: stretch; width: min(320px, 86vw); margin-top: 8px; color: #F7F1E3; }
+  #ios .steps { background: rgba(0,0,0,.25); border: 1px solid rgba(227,182,83,.5); border-radius: 14px; padding: 14px 16px; font-size: 15px; line-height: 1.7; }
+  #ios .steps b { color: #E3B653; }
+  #ios a.open { display: block; text-align: center; background: #E3B653; color: #5A1717; font-weight: 700; font-size: 17px; text-decoration: none; padding: 14px; border-radius: 14px; }
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icon-512.png" alt="">
+  <div class="name">เนศ คลองสาน</div>
+  <div class="hint" id="hint">กำลังเปิดสมุดขายพระ…</div>
+  <div id="ios">
+    <div class="steps">
+      ติดตั้งลงหน้าจอโฮม:<br>
+      1. แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น)<br>
+      2. เลือก <b>เพิ่มไปยังหน้าจอโฮม</b><br>
+      3. เปิด <b>เปิดเป็นเว็บแอป</b> ไว้ (ถ้ามี) แล้วแตะ <b>เพิ่ม</b>
+    </div>
+    <a class="open" id="openBtn" href="#">เปิดสมุดขายพระ</a>
+  </div>
+</div>
+
+<script>
+  // ===== ลิงก์เว็บแอปจาก Google Apps Script (ถ้า Deploy ใหม่แล้วได้ลิงก์ใหม่ ให้แก้ตรงนี้) =====
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbxVu_l_ZmXwlE_zL5aBc_fGWHNabGEnai3vHqrQegFPxbnP4jpeSrEIGXSKvohWA9AB/exec';
+
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var forceOpen = /[?&]open=1/.test(location.search);
+
+  var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  var fromIcon = /[?&]app=1/.test(location.search);
+
+  if (forceOpen) {
+    location.replace(APP_URL);
+  } else if (isIOS) {
+    if (standalone || fromIcon) {
+      // เปิดจากไอคอนบนหน้าจอโฮม → เข้าแอปทันที
+      location.replace(APP_URL);
+    } else {
+      // เปิดใน Safari → ค้างหน้านี้ไว้ให้กดเพิ่มไปยังหน้าจอโฮม (ไอคอนเจดีย์ทอง)
+      document.getElementById('hint').style.display = 'none';
+      document.getElementById('ios').style.display = 'flex';
+      document.getElementById('openBtn').href = APP_URL;
+    }
+  } else {
+    // Android / คอมพิวเตอร์: แสดงแอปเต็มจอภายใต้ไอคอนของเรา
+    var f = document.createElement('iframe');
+    f.id = 'app';
+    f.src = APP_URL;
+    f.allow = 'camera; clipboard-write';
+    document.body.appendChild(f);
+
+    var a = document.createElement('a');
+    a.id = 'help';
+    a.href = APP_URL;
+    a.textContent = 'ถ้าหน้าว่างหรือให้ล็อกอิน แตะที่นี่';
+    document.body.appendChild(a);
+    setTimeout(function () { a.classList.add('hide'); }, 8000);
+  }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
